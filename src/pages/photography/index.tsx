@@ -5,20 +5,18 @@ import Link from "next/link";
 import clsx from "clsx";
 import Image from "next/image";
 import {
-  fetchPlaceholder,
+  type GalleryPhoto,
   listCollectionIds,
   listPhotos,
   pickCover,
   toCollectionName,
+  toPhoto,
 } from "src/lib/imagekit";
 
 export type Collection = {
   id: string;
   displayName: string;
-  coverUrl: string;
-  coverWidth: number;
-  coverHeight: number;
-  coverPlaceholder: Awaited<ReturnType<typeof fetchPlaceholder>>;
+  cover: GalleryPhoto;
 };
 
 export const getStaticProps: GetStaticProps<{
@@ -30,10 +28,7 @@ export const getStaticProps: GetStaticProps<{
       return {
         id,
         displayName: toCollectionName(id),
-        coverUrl: cover.url,
-        coverWidth: cover.width,
-        coverHeight: cover.height,
-        coverPlaceholder: await fetchPlaceholder(cover),
+        cover: await toPhoto(cover),
       };
     }),
   );
@@ -86,13 +81,13 @@ const PhotographyCollectionsPage: React.FC<
               <div className={styles.collectionCoverContainer}>
                 <Image
                   className={styles.collectionCoverImage}
-                  alt={collection.displayName}
-                  height={collection.coverHeight}
-                  placeholder={collection.coverPlaceholder ?? "empty"}
+                  alt={collection.cover.title ?? collection.displayName}
+                  height={collection.cover.height}
+                  placeholder={collection.cover.placeholder ?? "empty"}
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  src={collection.coverUrl}
-                  title={collection.displayName}
-                  width={collection.coverWidth}
+                  src={collection.cover.src}
+                  title={collection.cover.title}
+                  width={collection.cover.width}
                 />
               </div>
               <h2 className={styles.collectionTitle}>

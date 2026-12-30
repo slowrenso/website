@@ -76,14 +76,20 @@ export const fetchPlaceholder = async (
   }
 };
 
-export const toPhoto = async (file: PhotoFile): Promise<GalleryPhoto> => ({
-  key: file.fileId,
-  src: file.url,
-  width: file.width,
-  height: file.height,
-  title: String(file.customMetadata?.title),
-  placeholder: await fetchPlaceholder(file),
-});
+export const toPhoto = async (file: PhotoFile): Promise<GalleryPhoto> => {
+  const value = file.customMetadata?.title;
+  const title = typeof value === "string" ? value.trim() : "";
+
+  return {
+    key: file.fileId,
+    src: file.url,
+    width: file.width,
+    height: file.height,
+    ...(title && { title }),
+    alt: title || "Photograph",
+    placeholder: await fetchPlaceholder(file),
+  };
+};
 
 export const pickCover = (files: PhotoFile[]) =>
   files.find((file) => file.tags?.includes("cover")) ?? files[0];
